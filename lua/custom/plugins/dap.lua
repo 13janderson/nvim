@@ -134,7 +134,10 @@ return {
       map('<leader>dr', dap.run_to_cursor, 'Run to Cursor')
       map('<leader>dl', dap.run_last, 'Run Last')
       map('<leader>dp', dap.pause, 'Pause')
-      map('<leader>dx', dap.terminate, 'Terminate')
+      map('<leader>dx', function()
+        dap.terminate()
+        vim.cmd('only')
+      end, 'Terminate')
 
 
       -- Virtual text for current debug line
