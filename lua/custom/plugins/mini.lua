@@ -102,6 +102,7 @@ return {
           active = function()
             local mode, mode_hl = statusline.section_mode { trunc_width = 120 }
             local diagnostics = section_diagnostics()
+            local git = section_git_worktree()
             local lsp = section_lsp()
             local filename = statusline.section_filename { trunc_width = 140 }
             local wordcount = section_wordcount()
@@ -109,7 +110,7 @@ return {
 
             return statusline.combine_groups {
               { hl = mode_hl,                 strings = { mode } },
-              { hl = 'MiniStatuslineDevinfo', strings = { git, terminal } },
+              { hl = 'MiniStatuslineDevinfo', strings = { git } },
               '%<',
               { hl = 'MiniStatuslineFilename', strings = { filename } },
               '%=',
