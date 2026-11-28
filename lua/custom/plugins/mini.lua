@@ -62,22 +62,6 @@ return {
         return worktree .. ' ' .. head
       end
 
-      local function section_terminal()
-        if vim.bo.buftype ~= 'terminal' then
-          return ''
-        end
-        local name = vim.api.nvim_buf_get_name(0)
-        if name:match('opencode') then
-          return '󰭹 opencode'
-        elseif name:match('hunk') then
-          return '󰊢 hunk'
-        elseif name:match('lazydocker') then
-          return '󰡨 docker'
-        else
-          return '󰆍 shell'
-        end
-      end
-
       local function section_lsp()
         local clients = vim.lsp.get_clients { bufnr = 0 }
         if #clients == 0 then
@@ -90,13 +74,6 @@ return {
         return ' ' .. table.concat(names, ',')
       end
 
-      local function section_macro()
-        local recording = vim.fn.reg_recording()
-        if recording == '' then
-          return ''
-        end
-        return ' @' .. recording
-      end
 
       local function section_wordcount()
         if vim.bo.filetype ~= 'markdown' then
@@ -124,13 +101,11 @@ return {
         content = {
           active = function()
             local mode, mode_hl = statusline.section_mode { trunc_width = 120 }
-            local git = section_git_worktree()
             local diagnostics = section_diagnostics()
             local lsp = section_lsp()
             local filename = statusline.section_filename { trunc_width = 140 }
             local wordcount = section_wordcount()
             local location = statusline.section_location {}
-            local terminal = section_terminal()
 
             return statusline.combine_groups {
               { hl = mode_hl,                 strings = { mode } },
