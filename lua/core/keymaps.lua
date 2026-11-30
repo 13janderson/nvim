@@ -32,3 +32,16 @@ vim.keymap.set('n', '<C-W>-', '5<C-W>-')
 vim.api.nvim_set_keymap('c', '<C-j>', '<C-n>', { noremap = false })
 vim.api.nvim_set_keymap('c', '<C-k>', '<C-p>', { noremap = false })
 vim.keymap.set('n', 'gf', OpenLink, { noremap = true, silent = true })
+
+-- gx: prefer gio over xdg-open. gio uses shared-mime-info, so .html resolves
+-- to text/html even if the content is a fragment, and it returns immediately
+-- instead of blocking on a cold browser start (which trips gx's 1s wait).
+if vim.ui._get_open_cmd then
+  local get_open_cmd = vim.ui._get_open_cmd
+  vim.ui._get_open_cmd = function()
+    if vim.fn.executable('gio') == 1 then
+      return { 'gio', 'open' }, nil
+    end
+    return get_open_cmd()
+  end
+end
