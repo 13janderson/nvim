@@ -151,6 +151,13 @@ return {
             hidden = true,
             -- follow = true,
           },
+          git_branches = {
+            mappings = {
+              n = {
+                ["CR"] = "git_switch_branch",
+              }
+            }
+          }
         },
         extensions = {
           ['ui-select'] = {
