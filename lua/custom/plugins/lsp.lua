@@ -75,9 +75,27 @@ return {
             vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
           end
 
+          local function on_list(options)
+            if options.items and #options.items >= 1 then
+              vim.fn.setqflist({}, ' ', options)
+              vim.cmd.cfirst()
+            end
+          end
+
           -- Jump to the definition of the word under your cursor.
-          map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
-          map('gd', vim.lsp.buf.definition, '[G]oto [D]efinition')
+          map('gD', function()
+            vim.lsp.buf.declaration({
+              title = "Global definitions",
+              on_list = on_list
+            })
+          end, '[G]oto [D]eclaration')
+          map('gd', function()
+            vim.lsp.buf.definition({
+              loclist = true,
+              title = "Global definitions",
+              on_list = on_list
+            })
+          end, '[G]oto [D]efinition')
           map('K', vim.lsp.buf.hover, 'Hover')
           map('<leader>f', vim.lsp.buf.format, '[F]ormat')
           map('<leader>r', vim.lsp.buf.rename, '[R]ename')
@@ -87,7 +105,7 @@ return {
 
           local lsp_save_buf_var = "lspformatbufvar"
           vim.api.nvim_create_user_command("Foff", function()
-            vim.g[lsp_save_buf_var] = false
+            vim.api.nvim_buf_set_var(0, lsp_save_buf_var, false)
           end, {})
 
           -- Format on save
@@ -97,8 +115,8 @@ return {
             callback = function(e)
               local bufnr = e.buf
 
-              local lsp_buf_value = vim.g[lsp_save_buf_var]
-              if (lsp_buf_value ~= nil and not lsp_buf_value) then
+              local ok, lsp_buf_value = pcall(function() return vim.api.nvim_buf_get_var(0, lsp_save_buf_var) end)
+              if (ok and lsp_buf_value ~= nil and not lsp_buf_value) then
                 vim.notify("Not formatting")
                 return
               end

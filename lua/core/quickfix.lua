@@ -17,17 +17,7 @@ local function toggle_qf()
   end
 end
 
-local function toggle_diagnostics()
-  local qf = find_qf()
-  if qf == nil then
-    vim.diagnostic.setqflist()
-  end
-end
-
-
-
-vim.keymap.set('n', '<leader>q', toggle_diagnostics,
-  { desc = 'Toggle diagnostic [Q]uickfix list' })
+-- vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Toggle diagnostic [Q]uickfix list' })
 vim.keymap.set('n', '<C-Q>', toggle_qf, { desc = 'Toggle [Q]uickfix list' })
 
 vim.api.nvim_create_autocmd('VimLeavePre', {
