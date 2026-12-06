@@ -122,8 +122,8 @@ return {
     vim.keymap.set('n', '<M-o>', function()
       vim.cmd 'ObsidianTomorrow'
     end)
-    vim.keymap.set('n', '<leader>st', function()
-      vim.cmd 'ObsidianTags'
-    end)
+    -- vim.keymap.set('n', '<leader>st', function()
+    --   vim.cmd 'ObsidianTags'
+    -- end)
   end,
 }
