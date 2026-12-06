@@ -29,7 +29,7 @@ return {
       -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
       -- - sd'   - [S]urround [D]elete [']quotes
       -- - sr)'  - [S]urround [R]eplace [)] ['']
-      require('mini.surround').setup()
+      -- require('mini.surround').setup()
 
       -- Track visited files per project and rank them by robust frecency.
       require('mini.visits').setup()

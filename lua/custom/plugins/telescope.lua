@@ -197,6 +197,7 @@ return {
       vim.keymap.set('n', '<leader>sb', builtin.git_branches, { desc = '[S]earch [B]ranches' })
       vim.keymap.set('n', '<leader>sz', builtin.git_stash, { desc = '[S]earch Stas[h]' })
       vim.keymap.set('n', '<leader>s:', builtin.command_history, { desc = '[S]earch [C]ommands' })
+      -- vim.keymap.set('n', '<leader>st', builtin.treesitter, { desc = '[S]earch [T]reesitter' })
 
       vim.api.nvim_create_user_command('TelescopeColors', function()
         builtin.colorscheme {

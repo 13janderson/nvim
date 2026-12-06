@@ -1,5 +1,7 @@
 local M = {}
 
+local weekly = require 'custom.my.weekly'
+
 local committing = false
 
 local function buffer_valid(buf)
@@ -55,26 +57,43 @@ local function reload_if_open(path)
   end
 end
 
-local function append_to_daily(lines)
+local function find_buffer_for_path(path)
+  local target = vim.fn.fnamemodify(path, ':p')
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buffer_valid(buf) and vim.api.nvim_buf_is_loaded(buf) then
+      local name = vim.api.nvim_buf_get_name(buf)
+      if name ~= '' and vim.fn.fnamemodify(name, ':p') == target then
+        return buf
+      end
+    end
+  end
+end
+
+local function append_to_weekly(lines)
   local obsidian = require 'obsidian'
   local client = obsidian.get_client()
-  local note = client:daily(0)
-  local path = tostring(note.path)
-  local file, open_err = io.open(path, 'a')
-  if not file then
-    error(open_err)
+  local path = weekly.ensure(client)
+  local buf = find_buffer_for_path(path)
+
+  if buf then
+    local was_modified = vim.bo[buf].modified
+    local current = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, weekly.append_captures(current, lines))
+    if was_modified then
+      vim.notify('Captured into the open weekly note; save it to persist.', vim.log.levels.WARN)
+    else
+      vim.api.nvim_buf_call(buf, function()
+        vim.cmd 'silent write'
+      end)
+    end
+  else
+    local current = vim.fn.readfile(path)
+    local result = vim.fn.writefile(weekly.append_captures(current, lines), path)
+    if result ~= 0 then
+      error(string.format('failed to write %s', path))
+    end
   end
 
-  local ok, write_err = file:write(string.format('\n## %s\n\n%s\n', os.date '%H:%M', table.concat(lines, '\n')))
-  local close_ok, close_err = file:close()
-  if not ok then
-    error(write_err)
-  end
-  if not close_ok then
-    error(close_err)
-  end
-
-  reload_if_open(path)
   return path
 end
 
@@ -182,10 +201,10 @@ local function commit(buf, closing)
     return
   end
 
-  local target = vim.b[buf].daily_capture_target or 'daily'
+  local target = vim.b[buf].daily_capture_target or 'weekly'
   local ok, result
-  if target == 'daily' then
-    ok, result = pcall(append_to_daily, lines)
+  if target == 'weekly' then
+    ok, result = pcall(append_to_weekly, lines)
   else
     local title = prompt_title(target, closing)
     if not title then
@@ -207,13 +226,21 @@ local function commit(buf, closing)
   end
 end
 
+local function capture_label(target)
+  if target == 'weekly' then
+    return 'weekly/' .. weekly.title()
+  end
+  return target
+end
+
 function M.open(target, tiled)
-  target = target or 'daily'
+  target = target or 'weekly'
+  local label = capture_label(target)
 
   local existing = find_capture_buffer()
   if existing then
     vim.b[existing].daily_capture_target = target
-    set_capture_identity(existing, target)
+    set_capture_identity(existing, label)
     local wins = vim.fn.win_findbuf(existing)
     if #wins > 0 then
       vim.api.nvim_set_current_win(wins[1])
@@ -226,7 +253,7 @@ function M.open(target, tiled)
   local buf = vim.api.nvim_create_buf(false, true)
   vim.b[buf].daily_capture = true
   vim.b[buf].daily_capture_target = target
-  local label = set_capture_identity(buf, target)
+  set_capture_identity(buf, label)
   vim.bo[buf].buftype = 'nofile'
   vim.bo[buf].bufhidden = 'wipe'
   vim.bo[buf].swapfile = false
@@ -283,8 +310,8 @@ function M.open(target, tiled)
 end
 
 vim.keymap.set('n', 't<C-n>', function()
-  M.open('daily', true)
-end, { desc = 'Capture to daily note (tiled)' })
+  M.open('weekly', true)
+end, { desc = 'Capture to weekly thoughts (tiled)' })
 
 vim.keymap.set('n', '1<C-n>', function()
   M.open '1_source_material'
@@ -302,6 +329,8 @@ vim.keymap.set('n', '2t<C-n>', function()
   M.open('2_ideas', true)
 end, { desc = 'Capture to ideas (tiled)' })
 
-vim.api.nvim_create_user_command('Capture', M.open, { desc = "Capture to today's daily note" })
+vim.api.nvim_create_user_command('Capture', function()
+  M.open 'weekly'
+end, { desc = "Capture to this week's Thoughts" })
 
 return M

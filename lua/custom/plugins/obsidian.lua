@@ -1,25 +1,4 @@
-local function week_commencing(week_offset)
-  week_offset = week_offset or 0
-  local date = os.date '*t'
-  local offset_to_monday = (date.wday == 1) and 6 or (date.wday - 2)
-  local total_days = offset_to_monday - (week_offset * 7)
-  return os.date('%a-%d-%b-%Y', os.time(date) - (total_days * 24 * 60 * 60))
-end
-
-local function week_daily_links(week_offset)
-  week_offset = week_offset or 0
-  local date = os.date '*t'
-  local offset_to_monday = (date.wday == 1) and 6 or (date.wday - 2)
-  date.hour = 12
-  date.min = 0
-  date.sec = 0
-  local monday = os.time(date) - ((offset_to_monday - (week_offset * 7)) * 24 * 60 * 60)
-  local links = {}
-  for i = 0, 6 do
-    table.insert(links, string.format('- [[%s]]', os.date('%Y-%m-%d-%a', monday + (i * 24 * 60 * 60))))
-  end
-  return table.concat(links, '\n')
-end
+local weekly = require 'custom.my.weekly'
 
 return {
   'epwalsh/obsidian.nvim',
@@ -62,13 +41,10 @@ return {
           return os.date('%Y-%m-%d-%a', os.time() + 86400)
         end,
         wc = function()
-          return week_commencing(0)
+          return weekly.week_commencing(0)
         end,
         lwc = function()
-          return week_commencing(-1)
-        end,
-        week_daily_links = function()
-          return week_daily_links()
+          return weekly.week_commencing(-1)
         end,
       },
     },
@@ -114,13 +90,7 @@ return {
     end
 
     vim.keymap.set('n', '<M-w>', function()
-      local weekly = 'weekly'
-      local note_title = week_commencing(0) .. '.md'
-      local weekly_note
-      if not has_obsidian_note(note_title) then
-        weekly_note = client:create_note { title = note_title, dir = weekly, template = weekly }
-      end
-      client:open_note(weekly_note or (weekly .. '/' .. note_title), {
+      client:open_note(weekly.ensure(client), {
         callback = function()
           vim.schedule(function()
             vim.api.nvim_win_set_cursor(0, { 9, 0 })

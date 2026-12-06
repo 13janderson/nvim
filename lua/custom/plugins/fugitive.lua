@@ -61,7 +61,7 @@ return {
       -- keymap overrides
       vim.keymap.set('n', '<c-p>', '<c-^>', { noremap = false, silent = true })
       local capture = require "custom.my.capture"
-      vim.keymap.set('n', '<C-n>', capture.open, { desc = "Capture to today's daily note" })
+      vim.keymap.set('n', '<C-n>', capture.open, { desc = "Capture to this week's Thoughts" })
 
 
       local function push()
