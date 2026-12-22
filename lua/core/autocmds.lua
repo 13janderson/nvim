@@ -1,10 +1,10 @@
-vim.api.nvim_create_autocmd({ 'BufEnter', 'FileType' }, {
-  desc = 'Wrap markdown buffers only',
-  group = vim.api.nvim_create_augroup('MarkdownWrapOn', { clear = true }),
-  callback = function()
-    vim.wo.wrap = vim.bo.filetype == 'markdown'
-  end,
-})
+-- vim.api.nvim_create_autocmd({ 'BufEnter', 'FileType' }, {
+--   desc = 'Wrap markdown buffers only',
+--   group = vim.api.nvim_create_augroup('MarkdownWrapOn', { clear = true }),
+--   callback = function()
+--     vim.wo.wrap = vim.bo.filetype == 'markdown'
+--   end,
+-- })
 
 vim.api.nvim_create_autocmd('BufEnter', {
   desc = 'Override buffer format options',

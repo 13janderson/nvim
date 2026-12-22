@@ -90,8 +90,14 @@ return {
     end
 
     vim.keymap.set('n', '<M-w>', function()
-      client:open_note(weekly.ensure(client), {
+      local path = weekly.ensure(client)
+      local existing_bufnr = vim.fn.bufnr(path)
+      local already_open = existing_bufnr ~= -1 and vim.api.nvim_buf_is_loaded(existing_bufnr)
+      client:open_note(path, {
         callback = function()
+          if already_open then
+            return
+          end
           vim.schedule(function()
             vim.api.nvim_win_set_cursor(0, { 9, 0 })
           end)
