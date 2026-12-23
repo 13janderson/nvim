@@ -336,6 +336,86 @@ function M.step_tab(count, delta)
   return true
 end
 
+local function index_in(list, tab)
+  for i, item in ipairs(list) do
+    if item == tab then
+      return i
+    end
+  end
+end
+
+-- Target index in the workspace strip for a :tabmove argument, using the same
+-- rules as native tabmove: '', '$', 'N' (after tab N, counted before the move),
+-- '+N' and '-N', '.' (no-op) and '#' (the tab visited before this one).
+local function tab_target(spec, ws, cur, i)
+  if spec == '.' then
+    return i
+  end
+  spec = spec:gsub('^%.', '')
+  local count = #ws.tabs
+  if spec == '' or spec == '$' then
+    return count
+  end
+  if spec == '#' then
+    local other
+    for _, tab in ipairs(ws.recent) do
+      other = tab ~= cur and index_in(ws.tabs, tab)
+      if other then
+        break
+      end
+    end
+    if not other then
+      return nil
+    end
+    spec = tostring(other)
+  end
+  local sign, digits = spec:match '^([+-])(%d*)$'
+  if sign then
+    local step = digits == '' and 1 or tonumber(digits)
+    local t = sign == '+' and i + step or i - step
+    if t < 1 or t > count then
+      return nil
+    end
+    return t
+  end
+  local n = tonumber(spec)
+  if not n or n > count then
+    return nil
+  end
+  return n < i and n + 1 or n
+end
+
+-- :tabmove within the workspace owning the current tab. `spec` is the argument
+-- as typed. Native tabpages are moved too, anchored on the neighbouring
+-- workspace tabs, so tabs from other workspaces keep their places.
+function M.move_tab(spec)
+  local cur = vim.api.nvim_get_current_tabpage()
+  local n = M.slot_of_tab(cur)
+  if not n then
+    return false
+  end
+  local ws = M.slots[n]
+  local i = index_in(ws.tabs, cur)
+  local t = tab_target(spec, ws, cur, i)
+  if not t then
+    vim.notify(('E475: Invalid argument: %s'):format(spec), vim.log.levels.ERROR)
+    return true
+  end
+  if t == i then
+    return true
+  end
+  local number = vim.api.nvim_tabpage_get_number
+  if t > i then
+    vim.cmd(number(ws.tabs[t]) .. 'tabmove')
+  else
+    vim.cmd((number(ws.tabs[t]) - 1) .. 'tabmove')
+  end
+  table.remove(ws.tabs, i)
+  table.insert(ws.tabs, t, cur)
+  vim.cmd.redrawtabline()
+  return true
+end
+
 -- Called over RPC by bin/nvim-ws. Each file opens in the workspace containing
 -- it. Files outside every workspace go to the workspace containing `cwd`,
 -- which is opened if needed.

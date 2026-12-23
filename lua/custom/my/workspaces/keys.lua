@@ -2,6 +2,7 @@
 local registry = require 'custom.my.workspaces.registry'
 local picker = require 'custom.my.workspaces.picker'
 local projects = require 'custom.my.workspaces.projects'
+local cmdline = require 'custom.my.workspaces.cmdline'
 
 local M = {}
 
@@ -43,7 +44,24 @@ local function tab_go(n)
   end
 end
 
+-- :tabmove reorders the active workspace's tabs, the same way it reorders
+-- native tabpages. Only applies while the current tab belongs to a workspace.
+local function tabm_rewrite(cmd)
+  local range, suffix, arg = cmd:match '^%s*([%d%.%$%+%-]*)tabm(%a*)%s*(.-)%s*$'
+  if not range or ('ove'):sub(1, #suffix) ~= suffix then
+    return nil
+  end
+  if not registry.slot_of_tab(vim.api.nvim_get_current_tabpage()) then
+    return nil
+  end
+  local spec = range ~= '' and range or arg
+  return ("lua require'custom.my.workspaces.registry'.move_tab(%q)"):format(spec)
+end
+
 function M.setup()
+  cmdline.setup()
+  cmdline.add(tabm_rewrite)
+
   for n = 1, 10 do
     map(tostring(n % 10), go_to(n), 'Workspace ' .. n)
   end

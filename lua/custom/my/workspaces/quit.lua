@@ -1,10 +1,8 @@
 -- In the workspace server, quitting detaches the UI instead of killing every
 -- shell. `q!` and `qa!` are untouched and still quit for real.
-local M = {}
+local cmdline = require 'custom.my.workspaces.cmdline'
 
-local function termcodes(str)
-  return vim.api.nvim_replace_termcodes(str, true, false, true)
-end
+local M = {}
 
 local function window_count()
   local n = 0
@@ -36,17 +34,9 @@ local last = {
 
 function M.setup()
   -- Matches on the whole command line, so `q!` and `qa!` never match.
-  vim.keymap.set('c', '<CR>', function()
-    local action
-    if vim.fn.getcmdtype() == ':' then
-      local cmd = vim.fn.getcmdline()
-      action = always[cmd] or (last[cmd] and window_count() == 1 and last[cmd])
-    end
-    if action then
-      return termcodes('<C-u>' .. action .. '<CR>')
-    end
-    return termcodes '<CR>'
-  end, { expr = true, desc = 'Detach instead of quitting the workspace server' })
+  cmdline.add(function(cmd)
+    return always[cmd] or (last[cmd] and window_count() == 1 and last[cmd])
+  end)
 
   vim.keymap.set('n', 'ZZ', function()
     if window_count() == 1 then
