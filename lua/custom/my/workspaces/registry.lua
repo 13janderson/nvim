@@ -123,6 +123,7 @@ end
 
 -- Drop closed tabs. A workspace with no tabs left is removed.
 function M.prune()
+  local removed = false
   for n, ws in pairs(M.slots) do
     local live = {}
     for _, tab in ipairs(ws.tabs) do
@@ -133,6 +134,7 @@ function M.prune()
     ws.tabs = live
     ws.recent = vim.tbl_filter(valid, ws.recent)
     if #live == 0 then
+      removed = true
       M.slots[n] = nil
       if M.previous == n then
         M.previous = nil
@@ -144,6 +146,9 @@ function M.prune()
         callback(ws.root, M.roots())
       end
     end
+  end
+  if removed then
+    vim.cmd.redrawtabline()
   end
 end
 
