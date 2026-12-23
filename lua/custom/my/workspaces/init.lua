@@ -6,6 +6,7 @@ local keys = require 'custom.my.workspaces.keys'
 local picker = require 'custom.my.workspaces.picker'
 local quit = require 'custom.my.workspaces.quit'
 local lsp = require 'custom.my.workspaces.lsp'
+local scratch = require 'custom.my.workspaces.scratch'
 require 'custom.my.workspaces.terminals'
 
 local M = {}
@@ -29,7 +30,9 @@ function M.setup()
   end
 
   registry.on_remove(lsp.on_workspace_removed)
+  registry.on_remove(scratch.on_workspace_removed)
   registry.setup_autocmds()
+  scratch.setup()
   keys.setup()
 
   if config.is_server() then

@@ -4,5 +4,6 @@
 -- merged in by path. Its fields win where both define the same project.
 return {
   { path = '~/dotfiles', key = '.' },
-  { path = '~/vault',    key = 'v' },
+  { path = '~/vault', key = 'v' },
+  { path = '~/projects/*' },
 }

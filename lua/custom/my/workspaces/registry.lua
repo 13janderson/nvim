@@ -10,9 +10,15 @@ M.active = nil
 M.previous = nil
 M.pending_focus = nil
 M.remove_callbacks = {}
+M.clock = 0
 
 local function valid(tab)
   return tab ~= nil and vim.api.nvim_tabpage_is_valid(tab)
+end
+
+local function mark_used(ws)
+  M.clock = M.clock + 1
+  ws.last_used = M.clock
 end
 
 -- Move `tab` to the front of the workspace's most-recently-used list.
@@ -161,6 +167,7 @@ function M.switch(n)
     M.previous = M.active
   end
   M.active = n
+  mark_used(ws)
   local target = ws.recent[1]
   if not valid(target) then
     target = ws.tabs[1]
@@ -244,6 +251,7 @@ function M.open(root, slot)
     tabs = { tab },
     recent = { tab },
   }
+  mark_used(M.slots[slot])
   if M.active and M.active ~= slot then
     M.previous = M.active
   end
@@ -376,6 +384,7 @@ function M.setup_autocmds()
         end
         M.active = n
         touch(M.slots[n], cur)
+        mark_used(M.slots[n])
       elseif M.active_slot() then
         M.track(M.active, cur)
       end
