@@ -14,6 +14,20 @@ local M = {}
 -- Called over RPC by bin/nvim-ws.
 M.open_files = registry.open_files
 
+-- Renaming first means invocations that land mid-drain go into a fresh queue.
+local function drain_pending()
+  local draining = config.pending .. '.draining'
+  if not vim.uv.fs_rename(config.pending, draining) then
+    return
+  end
+  for _, line in ipairs(vim.fn.readfile(draining)) do
+    local fields = vim.split(line, '\t', { plain = true })
+    local cwd = table.remove(fields, 1)
+    registry.open_files(fields, cwd)
+  end
+  vim.fn.delete(draining)
+end
+
 function M.setup()
   vim.o.showtabline = 2
   local tabline = require 'custom.my.workspaces.tabline'
@@ -42,6 +56,7 @@ function M.setup()
     vim.api.nvim_create_autocmd('UIEnter', {
       callback = function()
         vim.schedule(function()
+          drain_pending()
           if registry.count() == 0 then
             picker.open()
           end
