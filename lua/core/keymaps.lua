@@ -11,7 +11,6 @@ vim.keymap.set('n', '<CR>', '<NOP>', { noremap = true, silent = true })
 vim.keymap.set('t', '<C-]><C-n>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 vim.keymap.set('t', '<C-]>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
-vim.keymap.set('n', '<C-f>', '<cmd>silent !tmux neww tmux-sessionizer.sh<CR>')
 vim.keymap.set('n', '<leader>x', ToggleScratch)
 vim.keymap.set({ 'n', 'v' }, '<leader>y', [["+y]])
 vim.keymap.set('n', '<leader>Y', 'ggVG"+y<C-O>')
