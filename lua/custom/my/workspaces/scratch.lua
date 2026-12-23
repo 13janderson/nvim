@@ -31,11 +31,29 @@ local function tab_normal_window_count(tab)
   return count
 end
 
+-- Height changes on a window beside another one propagate up the layout and
+-- can shrink the whole screen, so only stacked windows are resized.
+local function stacked_in_column(win)
+  local function search(node, parent)
+    if node[1] == 'leaf' then
+      return node[2] == win and parent == 'col'
+    end
+    for _, child in ipairs(node[2]) do
+      if search(child, node[1]) then
+        return true
+      end
+    end
+    return false
+  end
+  local tabnr = vim.api.nvim_tabpage_get_number(vim.api.nvim_win_get_tabpage(win))
+  return search(vim.fn.winlayout(tabnr), nil)
+end
+
 local function resize_scratch(bufnr)
   local height = scratch_height(bufnr)
   for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
     local tab = vim.api.nvim_win_get_tabpage(win)
-    if vim.api.nvim_win_get_config(win).relative == '' and tab_normal_window_count(tab) > 1 and vim.api.nvim_win_get_height(win) ~= height then
+    if vim.api.nvim_win_get_config(win).relative == '' and tab_normal_window_count(tab) > 1 and stacked_in_column(win) and vim.api.nvim_win_get_height(win) ~= height then
       pcall(vim.api.nvim_win_set_height, win, height)
     end
   end
