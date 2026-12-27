@@ -36,6 +36,7 @@ require 'custom.my.ephemeral_term'
 require 'custom.my.mistakes'
 require 'custom.my.split_new_buffer'
 require 'custom.my.capture'
+require 'custom.my.repeat'
 
 require('vim._core.ui2').enable {}
 
