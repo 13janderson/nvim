@@ -43,6 +43,7 @@ return {
       -- [[ Configure Telescope ]]
       -- See `:help telescope` and `:help telescope.setup()`
       local harpoon_telescope = require 'custom.my.telescope_harpoon'
+      local multicursor_picker = require 'custom.my.multicursor_picker'
       local telescope_actions = require 'telescope.actions'
 
       local function copy_selection(prompt_bufnr)
@@ -193,6 +194,7 @@ return {
       end, { desc = '[S]earch all buffer [D]iagnostics' })
       vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
       vim.keymap.set('n', '<leader>sm', builtin.marks, { desc = '[S]earch [M]arks' })
+      vim.keymap.set('n', '<leader>sc', multicursor_picker.pick, { desc = '[S]earch [C]ursors' })
       vim.keymap.set('n', '<leader>su', builtin.buffers, { desc = '[S]earch B[u]ffers' })
       vim.keymap.set('n', '<leader>sb', builtin.git_branches, { desc = '[S]earch [B]ranches' })
       vim.keymap.set('n', '<leader>sz', builtin.git_stash, { desc = '[S]earch Stas[h]' })
