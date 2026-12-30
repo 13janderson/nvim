@@ -24,12 +24,15 @@ o====================================================================
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
+local foo = 1
+
 require 'globals'
 require 'core.options'
 require 'core.keymaps'
 require 'core.autocmds'
 require 'core.terminal'
 require 'core.tabs'
+require 'core.folds'
 require 'core.quickfix'
 require 'custom.my.ctrl_s_shell'
 require 'custom.my.ephemeral_term'
